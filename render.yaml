@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: vibraforge-backend
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python main.py && python api.py"
+    envVars:
+      - key: FLASK_ENV
+        value: production

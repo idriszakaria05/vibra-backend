@@ -1,0 +1,119 @@
+1.Untuk mendapatkan token security 
+
+# === Konfigurasi Flask-Login ===
+app.config['SECRET_KEY'] = '09d90f9762eb7d5c221e848f7197ebd076ac083e11a4dba5a8b1ac95db1f168b'
+
+di laptop dengan buka cmd copas source dibawah 
+
+python -c "import secrets; print(secrets.token_hex(32))"
+
+2. Buat Database 
+> Nama database = vibration
+
+> Buat Tabel Login 
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+
+		
+> Buat Tabel hasil_fft
+CREATE TABLE hasil_fft (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    peak_x FLOAT NOT NULL,
+    peak_y FLOAT NOT NULL,
+    peak_z FLOAT NOT NULL,
+    suhu FLOAT NOT NULL,
+    hasil_analisa VARCHAR(100) NOT NULL,
+    waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_predicted TINYINT(1) DEFAULT 0
+);
+
+> Buat Tabel Record_fft
+CREATE TABLE record_fft (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    peak_x FLOAT NOT NULL,
+    peak_y FLOAT NOT NULL,
+    peak_z FLOAT NOT NULL,
+    suhu FLOAT NOT NULL,
+    hasil_analisa VARCHAR(100) NOT NULL,
+    waktu TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+>Buat Tabel Spesifikasi motor
+CREATE TABLE motor_spec (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama_motor VARCHAR(100) NOT NULL,
+    daya DECIMAL(10,2),
+    tegangan INT,
+    arus DECIMAL(10,2),
+    frekuensi INT,
+    rpm INT,
+    cosphi DECIMAL(4,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE motor_spec
+  ADD COLUMN machine_group TINYINT,
+  ADD COLUMN foundation ENUM('Rigid','Flexible'),
+  ADD COLUMN health_percent DECIMAL(5,2) DEFAULT 100;
+
+
+
+3. Cara running server 
+Buka terminal di Visual Studio pastikan repository seperti ini PS C:\xampp\htdocs\Bismillah sejam jadi> 
+
+Kalau belum seperti ini pakai cara ini = cd PS C:\xampp1\htdocs\Bismillah sejam jadi
+
+lalu ketik python api.py
+
+
+DATASET
+
+INSERT INTO iso10816_limits (machine_group, foundation, zone, v_min, v_max) VALUES
+-- Machine group 1
+(1,'Rigid','A',0,1.4),(1,'Rigid','B',1.4,2.3),(1,'Rigid','C',2.3,4.5),(1,'Rigid','D',4.5,999),
+(1,'Flexible','A',0,1.8),(1,'Flexible','B',1.8,2.8),(1,'Flexible','C',2.8,4.5),(1,'Flexible','D',4.5,999),
+-- Machine group 2
+(2,'Rigid','A',0,1.8),(2,'Rigid','B',1.8,2.8),(2,'Rigid','C',2.8,4.5),(2,'Rigid','D',4.5,999),
+(2,'Flexible','A',0,2.3),(2,'Flexible','B',2.3,3.5),(2,'Flexible','C',3.5,4.5),(2,'Flexible','D',4.5,999),
+-- Machine group 3
+(3,'Rigid','A',0,1.4),(3,'Rigid','B',1.4,2.3),(3,'Rigid','C',2.3,4.5),(3,'Rigid','D',4.5,999),
+(3,'Flexible','A',0,1.8),(3,'Flexible','B',1.8,2.8),(3,'Flexible','C',2.8,4.5),(3,'Flexible','D',4.5,999),
+-- Machine group 4
+(4,'Rigid','A',0,1.8),(4,'Rigid','B',1.8,2.8),(4,'Rigid','C',2.8,4.5),(4,'Rigid','D',4.5,999),
+(4,'Flexible','A',0,2.3),(4,'Flexible','B',2.3,3.5),(4,'Flexible','C',3.5,4.5),(4,'Flexible','D',4.5,999);
+
+
+CREATE TABLE IF NOT EXISTS iso10816_limits (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    machine_group TINYINT NOT NULL,          -- 1..4
+    foundation ENUM('Rigid','Flexible') NOT NULL,
+    zone ENUM('A','B','C','D') NOT NULL,
+    v_min DECIMAL(5,2) NOT NULL,             -- mm/s rms minimum
+    v_max DECIMAL(5,2) NOT NULL              -- mm/s rms maksimum
+);
+
+
+
+CREATE TABLE hasil_velocity (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    vrms_x DOUBLE,
+    vrms_y DOUBLE,
+    vrms_z DOUBLE,
+    created_at DATETIME
+);
+
+CREATE TABLE motor_vibration_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    motor_id INT NOT NULL,
+    vibration_value DOUBLE NOT NULL,
+    vrms_x DOUBLE NOT NULL,
+    vrms_y DOUBLE NOT NULL,
+    vrms_z DOUBLE NOT NULL,
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (motor_id) REFERENCES motor_spec(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
